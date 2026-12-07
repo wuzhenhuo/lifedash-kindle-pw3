@@ -1,0 +1,18 @@
+﻿# 构建产物
+lifedash
+lifedash.exe
+lifedash-arm
+.tmp-icon.png
+
+# 本机数据：字体是第三方资产；待办、新闻、代理、口令都是私人配置
+fonts/
+todos.txt
+news.txt
+proxy.txt
+token.txt
+lifedash.log
+*.log
+
+# 测试与临时文件
+*.tmp
+.DS_Store
