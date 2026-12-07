@@ -10,7 +10,7 @@ import (
 
 // drawPhone 「手机编辑」页面：一个二维码；扫不了码就照着下面的地址和口令手动输入。
 func (p *Painter) drawPhone(m *Model) []Hit {
-	p.text("用手机编辑待办", M, 40, 52, true, 0)
+	p.text("手机编辑 / Edit on your phone", M, 40, 42, true, 0)
 	y := 132
 	switch {
 	case m.PhoneErr != "":
@@ -39,13 +39,14 @@ func (p *Painter) drawPhone(m *Model) []Hit {
 
 	fy := H - 96
 	p.hline(M, W-M, fy-20, 200)
-	p.button("返回", M, fy)
-	p.button("退出", W-M-170, fy)
+	p.button("返回 / Back", M, fy)
+	p.button("退出 / Exit", W-M-170, fy)
 	status := "地址和口令每次进来都一样，换手机也能用"
 	if m.Notice != "" {
 		status = m.Notice
 	}
-	p.textCentered(status, W/2, fy+16, 28, false, 130)
+	p.textCentered(p.fit(status, W-2*M-380, 24, false), W/2, fy+3, 24, false, 95)
+	p.textCentered("Designer WuZhen · www.alexzhenwu.com", W/2, fy+32, 20, false, 95)
 	return []Hit{
 		{image.Rect(M-8, fy-8, M+178, fy+68), "back", 0},
 		{image.Rect(W-M-178, fy-8, W-M+8, fy+68), "exit", 0},

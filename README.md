@@ -1,4 +1,8 @@
-# 生活看板（Paperwhite 3 移植版）
+# 明日看板 / Tomorrow Dashboard
+
+Kindle Paperwhite 3 移植版 / Kindle Paperwhite 3 edition
+
+Designer WuZhen · [www.alexzhenwu.com](https://www.alexzhenwu.com)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -16,7 +20,7 @@
 1. Kindle 越狱（方法见 [KindleModding](https://kindlemodding.org/)）；
 2. 克隆本仓库，准备两份字体文件（见下面「字体」）；
 3. Kindle 插上电脑，运行 `install.ps1`；
-4. 拔线、重启 Kindle，点书库里的「生活看板」。
+4. 拔线、重启 Kindle，点书库里的「明日看板 / Tomorrow Dashboard」。
 
 详细的安装步骤、屏幕操作、待办与新闻来源配置、故障排查都在本 README 后面的章节里。
 
@@ -40,7 +44,7 @@ fonts\SourceHanSansCN-Bold.otf
 | 左上 | 公历日期、星期；下面一行大字是**农历**（如「十月十八」），后面跟当天的节气和节日（如「今日大雪」「春节」） |
 | 右上 | 时钟；下面是电量 |
 | 天气 | 北京当前气温、天气、体感/湿度/风速，以及七天预报；每一天下面标了农历日（初一显示月份） |
-| 待办 | 未完成的在前，已完成的在后；点方框切换；右上角「手机编辑」按钮打开二维码页 |
+| 待办清单 / Todo List | 未完成的在前，已完成的在后；点方框切换；右上角「手机编辑」按钮打开二维码页 |
 | 新闻 | 点标题那一行在几个来源之间切换 |
 | 页脚 | 「刷新」「退出」；中间是最近更新时间 |
 
@@ -56,14 +60,14 @@ fonts\SourceHanSansCN-Bold.otf
 | `/mnt/us/lifedash/proxy.txt` | 代理地址（可选），见下面「BBC 和纽约时报」 |
 | `/mnt/us/lifedash/token.txt` | 手机编辑网页的口令（首次运行自动生成） |
 | `/mnt/us/lifedash/lifedash.log` | 运行日志，排查问题看它 |
-| `/mnt/us/documents/LifeDashboard.sh` | 首页入口「生活看板」 |
-| `/mnt/us/documents/LifeDashboard-Test.sh` | 首页入口「生活看板(测试90秒)」，跑 90 秒自动退出 |
+| `/mnt/us/documents/LifeDashboard.sh` | 首页入口「明日看板 / Tomorrow Dashboard」 |
+| `/mnt/us/documents/LifeDashboard-Test.sh` | 首页入口「明日看板 / Tomorrow Dashboard (测试 90 秒 / 90s Test)」，跑 90 秒自动退出 |
 
 ## 怎么用
 
 1. 电脑安全弹出、拔线，重启 Kindle（书库要重新索引才能看到新入口）。
-2. 先点 **生活看板(测试90秒)**：确认能显示、点「退出」能回到书库。
-3. 没问题后用 **生活看板**。
+2. 先点 **明日看板 / Tomorrow Dashboard (测试 90 秒 / 90s Test)**：确认能显示、点「退出」能回到书库。
+3. 没问题后用 **明日看板 / Tomorrow Dashboard**。
 
 待办格式（`todos.txt`，UTF-8，一行一条）：
 
@@ -116,7 +120,7 @@ fonts\SourceHanSansCN-Bold.otf
 
 | 现象 | 处理 |
 |---|---|
-| 首页看不到「生活看板」 | 重启 Kindle；仍没有就确认 `documents\LifeDashboard.sh` 在 |
+| 首页看不到「明日看板 / Tomorrow Dashboard」 | 重启 Kindle；仍没有就确认 `documents\LifeDashboard.sh` 在 |
 | 点了没反应 / 黑屏 | 长按电源键约 40 秒强制重启。入口不会开机自启，重启后回到正常书库 |
 | 屏幕显示但点不动 | 触摸没读到，程序 10 分钟后自动退出；看 `lifedash.log` 里的 `touch device` 一行 |
 | 某个新闻来源显示「暂时拿不到」 | 换一个来源，或按上面配置代理 |

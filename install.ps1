@@ -1,6 +1,6 @@
 ﻿#Requires -Version 5.1
 <#
-  install.ps1 —— 构建「生活看板」并装到已连接的 Kindle（Paperwhite 3）
+  install.ps1 —— 构建「明日看板 / Tomorrow Dashboard」并装到已连接的 Kindle（Paperwhite 3）
 
   前提：
     1. Kindle 已越狱（设备上有 documents\JAILBROKEN.txt），固件 5.16.2.1.1；
@@ -20,8 +20,8 @@
     <Kindle>\lifedash\todos.txt         待办清单（已存在则不覆盖）
     <Kindle>\lifedash\news.txt          新闻来源（只在你没改过时才更新）
     <Kindle>\lifedash\proxy.txt         代理设置（可选）
-    <Kindle>\documents\LifeDashboard.sh       首页入口「生活看板」
-    <Kindle>\documents\LifeDashboard-Test.sh  首页入口「生活看板(测试90秒)」
+    <Kindle>\documents\LifeDashboard.sh       首页入口「明日看板 / Tomorrow Dashboard」
+    <Kindle>\documents\LifeDashboard-Test.sh  首页入口「明日看板 / Tomorrow Dashboard (测试 90 秒 / 90s Test)」
 #>
 
 param(
@@ -73,7 +73,7 @@ try {
     }
 }
 
-Write-Host '=== 安装 生活看板 到 Kindle ===' -ForegroundColor Cyan
+Write-Host '=== 安装 明日看板 到 Kindle ===' -ForegroundColor Cyan
 
 foreach ($f in @('lifedash-arm', 'start.sh', 'fonts\SourceHanSansCN-Regular.otf', 'fonts\SourceHanSansCN-Bold.otf')) {
     if (-not (Test-Path (Join-Path $src $f))) {
@@ -152,7 +152,7 @@ foreach ($root in $roots) {
     $todoPath = Join-Path $dst 'todos.txt'
     if (-not (Test-Path $todoPath)) {
         Write-LinuxText $todoPath @"
-# 生活看板待办：一行一条，[ ] 未完成，[x] 已完成。用电脑保存后拔线即可生效。
+# 明日看板待办：一行一条，[ ] 未完成，[x] 已完成。用电脑保存后拔线即可生效。
 - [ ] 试试点方框完成一条待办
 "@
         Write-Host '  已创建默认 todos.txt' -ForegroundColor Green
@@ -221,8 +221,8 @@ The Verge AI=https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
 '@
     }
 
-    Write-LinuxText (Join-Path $root 'documents\LifeDashboard.sh') (New-Scriptlet '生活看板' '')
-    Write-LinuxText (Join-Path $root 'documents\LifeDashboard-Test.sh') (New-Scriptlet '生活看板(测试90秒)' '-test-seconds 90')
+    Write-LinuxText (Join-Path $root 'documents\LifeDashboard.sh') (New-Scriptlet '明日看板 / Tomorrow Dashboard' '')
+    Write-LinuxText (Join-Path $root 'documents\LifeDashboard-Test.sh') (New-Scriptlet '明日看板 / Tomorrow Dashboard (测试 90 秒 / 90s Test)' '-test-seconds 90')
 
     # 校验
     $a = (Get-FileHash (Join-Path $src 'lifedash-arm') -Algorithm SHA256).Hash
@@ -252,9 +252,9 @@ The Verge AI=https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
 Write-Host ''
 Write-Host '下一步：' -ForegroundColor Cyan
 Write-Host '  1) 安全弹出、拔线；'
-Write-Host '  2) 重启 Kindle（让书库重新索引出「生活看板」入口）；'
-Write-Host '  3) 先点「生活看板(测试90秒)」验证能显示、能点「退出」回到书库；'
-Write-Host '  4) 没问题后再用「生活看板」。'
+Write-Host '  2) 重启 Kindle（让书库重新索引出「明日看板 / Tomorrow Dashboard」入口）；'
+Write-Host '  3) 先点「明日看板 / Tomorrow Dashboard (测试 90 秒 / 90s Test)」验证能显示、能点「退出」回到书库；'
+Write-Host '  4) 没问题后再用「明日看板 / Tomorrow Dashboard」。'
 Write-Host ''
 Write-Host '待办：在电脑上编辑 <Kindle>\lifedash\todos.txt，保存后拔线即可。'
 

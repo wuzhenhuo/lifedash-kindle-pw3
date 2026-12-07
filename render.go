@@ -351,33 +351,36 @@ func (p *Painter) Draw(m *Model) []Hit {
 	now := m.Now
 
 	// ---------- 页眉：日期 / 星期 / 农历 / 节气节日 / 时钟 / 电量 ----------
+	p.fillRect(M, 24, W-M, 70, 28)
+	p.text("明日看板", M+16, 29, 30, true, 255)
+	p.textRight("Tomorrow Dashboard", W-M-16, 32, 26, false, 255)
 	dateTxt := fmt.Sprintf("%d月%d日", int(now.Month()), now.Day())
-	p.text(dateTxt, M, 26, 66, true, 0)
-	p.text("星期"+weekdays[now.Weekday()], M+p.textWidth(dateTxt, 66, true)+24, 58, 34, false, 90)
+	p.text(dateTxt, M, 82, 66, true, 0)
+	p.text("星期"+weekdays[now.Weekday()], M+p.textWidth(dateTxt, 66, true)+24, 114, 34, false, 90)
 	clockTxt := fmt.Sprintf("%02d:%02d", now.Hour(), now.Minute())
-	p.textRight(clockTxt, W-M, 30, 100, true, 0)
+	p.textRight(clockTxt, W-M, 86, 100, true, 0)
 	// 农历单独占一行、用大字；放不下的节气/节日标签自动省略
 	rightLimit := W - M - p.textWidth(clockTxt, 100, true) - 48
-	lx := M + p.text("农历", M, 112, 32, false, 130) + 14
-	lx += p.text(m.Lunar.String(), lx, 104, 44, true, 0) + 22
+	lx := M + p.text("农历", M, 168, 32, false, 130) + 14
+	lx += p.text(m.Lunar.String(), lx, 160, 44, true, 0) + 22
 	for _, tag := range m.DateTags() {
 		w := p.textWidth(tag, 34, false)
 		if lx+w > rightLimit {
 			break
 		}
-		lx += p.text(tag, lx, 112, 34, false, 90) + 20
+		lx += p.text(tag, lx, 168, 34, false, 90) + 20
 	}
 	batt := fmt.Sprintf("%d%%", m.Battery)
 	if m.Charging {
 		batt = "充电中 " + batt
 	}
-	p.textRight(batt, W-M, 136, 32, false, 110)
-	p.hline(M, W-M, 186, 0)
-	y := 206
+	p.textRight(batt, W-M, 192, 32, false, 110)
+	p.hline(M, W-M, 236, 0)
+	y := 252
 
 	// ---------- 天气 ----------
 	if wd := m.Weather; wd != nil {
-		p.text(City.Name+" · 天气", M, y, 34, true, 90)
+		p.text(City.Name+" · 天气 / Weather", M, y, 34, true, 90)
 		p.textRight("更新 "+wd.Updated.In(cst).Format("15:04"), W-M, y+4, 28, false, 150)
 		yb := y + 44
 		tw := p.text(fmt.Sprintf("%d°", int(math.Round(wd.Temp))), M, yb, 130, true, 0)
@@ -404,12 +407,12 @@ func (p *Painter) Draw(m *Model) []Hit {
 		}
 		y = ys + 170
 	} else {
-		p.text(City.Name+" · 天气", M, y, 34, true, 90)
+		p.text(City.Name+" · 天气 / Weather", M, y, 34, true, 90)
 		msg := "正在获取…"
 		if m.WxErr != "" {
 			msg = "暂时拿不到天气（" + m.WxErr + "），稍后自动重试"
 		}
-		p.text(msg, M+250, y+4, 30, false, 130)
+		p.text(p.fit(msg, W-2*M-390, 30, false), M+390, y+4, 30, false, 130)
 		y += 60
 	}
 	p.hline(M, W-M, y, 200)
@@ -422,28 +425,29 @@ func (p *Painter) Draw(m *Model) []Hit {
 	if n := len(order); n > maxRows {
 		order = order[:maxRows]
 	}
-	hx := M + p.text("待办", M, y, 34, true, 90) + 26
-	hint := "点方框切换完成"
+	heading := "待办清单 / Todo List"
+	hx := M + p.text(heading, M, y+4, 32, true, 0) + 24
 	if hidden := len(m.Todos) - len(order); hidden > 0 {
-		hint += fmt.Sprintf(" · 还有 %d 项未显示", hidden)
+		p.text(fmt.Sprintf("另有 %d 项 / %d more", hidden, hidden), hx, y+10, 24, false, 95)
 	}
-	p.text(hint, hx, y+7, 26, false, 150)
-	// 「手机编辑」按钮：点开是一个二维码，手机扫码后用网页增删改待办
 	bx := W - M - 170
-	p.box(bx, y+1, bx+170, y+47, 3, 0)
-	p.textCentered("手机编辑", bx+85, y+8, 30, false, 0)
+	p.fillRect(bx, y+1, bx+170, y+47, 38)
+	p.textCentered("手机编辑 / Edit", bx+85, y+9, 22, true, 255)
 	hits = append(hits, Hit{image.Rect(bx-10, y-10, W-M+10, y+58), "phone", 0})
 	y += 50
 	if len(order) == 0 {
-		p.text("还没有待办。点右上角「手机编辑」，用手机添加。", M, y+6, 30, false, 130)
+		p.text("还没有待办 / No tasks yet", M, y+6, 30, false, 95)
 		y += 52
 	}
 	for k, idx := range order {
 		t := m.Todos[idx]
-		ry := y + k*68
-		p.box(M, ry+12, M+42, ry+54, 3, 0)
+		ry := y + k*60
+		if k%2 == 0 {
+			p.fillRect(M, ry, W-M, ry+60, 242)
+		}
+		p.box(M+10, ry+9, M+52, ry+51, 3, 0)
 		if t.Done {
-			p.checkMark(M, ry+12, 42, 0)
+			p.checkMark(M+10, ry+9, 42, 0)
 		}
 		shade := uint8(0)
 		if t.Done {
@@ -451,20 +455,22 @@ func (p *Painter) Draw(m *Model) []Hit {
 		}
 		maxTxt := W - 2*M - 70
 		s := p.fit(t.Text, maxTxt, 38, false)
-		p.text(s, M+66, ry+13, 38, false, shade)
+		p.text(s, M+66, ry+10, 38, false, shade)
 		if t.Done {
 			tw := p.textWidth(s, 38, false)
-			p.hline(M+66, M+66+tw, ry+13+20, 150)
+			p.hline(M+66, M+66+tw, ry+10+20, 150)
 		}
-		hits = append(hits, Hit{image.Rect(M-8, ry, W-M+8, ry+68), "todo", idx})
+		hits = append(hits, Hit{image.Rect(M-8, ry, W-M+8, ry+60), "todo", idx})
 	}
-	y += len(order) * 68
+	y += len(order) * 60
 	p.hline(M, W-M, y, 200)
 	y += 28
 
 	// ---------- 新闻 ----------
-	p.text("新闻 · "+m.Sources[m.NewsSrc].Name, M, y, 34, true, 90)
-	p.textRight("点这行切换来源", W-M, y+4, 28, false, 150)
+	sourceAction := "切换来源 / Switch source"
+	newsWidth := W - 2*M - p.textWidth(sourceAction, 24, false) - 24
+	p.text(p.fit("新闻 / News · "+m.Sources[m.NewsSrc].Name, newsWidth, 34, true), M, y, 34, true, 90)
+	p.textRight(sourceAction, W-M, y+7, 24, false, 95)
 	hits = append(hits, Hit{image.Rect(M-8, y-12, W-M+8, y+52), "src", 0})
 	y += 52
 	rowH := 52
@@ -489,8 +495,8 @@ func (p *Painter) Draw(m *Model) []Hit {
 	// ---------- 页脚 ----------
 	fy := H - 96
 	p.hline(M, W-M, fy-20, 200)
-	p.button("刷新", M, fy)
-	p.button("退出", W-M-170, fy)
+	p.button("刷新 / Refresh", M, fy)
+	p.button("退出 / Exit", W-M-170, fy)
 	hits = append(hits,
 		Hit{image.Rect(M-8, fy-8, M+178, fy+68), "refresh", 0},
 		Hit{image.Rect(W-M-178, fy-8, W-M+8, fy+68), "exit", 0},
@@ -502,13 +508,14 @@ func (p *Painter) Draw(m *Model) []Hit {
 	if m.Notice != "" {
 		status = m.Notice
 	}
-	p.textCentered(status, W/2, fy+16, 28, false, 130)
+	p.textCentered(p.fit(status, W-2*M-380, 24, false), W/2, fy+3, 24, false, 95)
+	p.textCentered("Designer WuZhen · www.alexzhenwu.com", W/2, fy+32, 20, false, 95)
 	return hits
 }
 
 func (p *Painter) button(label string, x, y int) {
 	p.box(x, y, x+170, y+60, 3, 0)
-	p.textCentered(label, x+85, y+13, 34, false, 0)
+	p.textCentered(label, x+85, y+16, 24, false, 0)
 }
 
 func sameDay(a, b time.Time) bool {

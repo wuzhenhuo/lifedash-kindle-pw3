@@ -219,38 +219,64 @@ const phonePage = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>生活看板 · 待办</title>
+<title>明日看板 · Tomorrow Dashboard</title>
 <style>
-body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:16px;background:#fff;color:#111}
-h1{font-size:20px;margin:0 0 6px}
-p.tip{color:#666;margin:0 0 10px;font-size:14px}
+:root{color-scheme:light;--ink:#172c23;--muted:#53655a;--line:#d3e0d7;--accent:#225943}
+*{box-sizing:border-box}
+body{margin:0;padding:clamp(18px,5vw,64px);background:#edf3ee;color:var(--ink);font:16px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:650px;margin:auto}
+header{padding:clamp(24px,6vw,44px);border-radius:24px 24px 0 0;background:#1c4434;color:#fff}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.2;letter-spacing:.06em}
+h1 span{display:block;margin-top:8px;color:#d7eadc;font-size:17px;font-weight:500;letter-spacing:.04em}
+section{padding:clamp(16px,5vw,36px);background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 24px 24px;box-shadow:0 14px 32px #234c3710}
+h2{font-size:22px}
+h2 span{margin-left:.5em;color:var(--muted);font-size:15px;font-weight:500}
+.tip,.empty,#msg{color:var(--muted);font-size:14px}
+.tip{margin:6px 0 20px}
+.tip span{display:block}
 ul{list-style:none;margin:0;padding:0}
-.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee}
-.row input[type=checkbox]{width:26px;height:26px;flex:none}
-.row input[type=text]{flex:1;font-size:18px;border:0;padding:8px 0;min-width:0}
-.row button{flex:none;font-size:20px;border:0;background:none;padding:8px 10px;color:#888}
-#add{display:flex;gap:10px;margin:14px 0}
-#add input{flex:1;font-size:18px;border:1px solid #bbb;border-radius:8px;padding:10px;min-width:0}
-#add button{font-size:18px;padding:10px 18px}
-button{border:1px solid #111;background:#fff;border-radius:8px}
-#save{width:100%;font-size:20px;padding:14px;background:#111;color:#fff;border-color:#111;margin-top:6px}
-#msg{text-align:center;color:#555;min-height:24px;margin:10px 0 0}
-.empty{color:#999;padding:16px 0}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding:5px 8px;background:#f4f7f4;border:1px solid var(--line);border-radius:12px}
+input,button{font:inherit;color:inherit}
+.row input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.row input[type=text]{flex:1;min-width:0;border:0;padding:10px 4px;background:transparent}
+.row input:checked+input{color:var(--muted);text-decoration:line-through}
+button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-weight:600}
+button:hover{background:#e8f0e9}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row button{width:44px;flex:none;border-color:transparent;background:transparent}
+.row button:hover{background:#e8f0e9}
+#add{display:flex;gap:8px;margin:16px 0 12px}
+#add input{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px}
+#add button{flex:none;padding:0 12px}
+#save{width:100%;background:var(--accent);color:#fff;border-color:var(--accent)}
+#save:hover{background:#194633}
+#msg{text-align:center;margin-top:10px}
+#msg:empty{margin:0}
+.empty{padding:18px 12px;border:1px dashed var(--line);border-radius:12px;text-align:center}
+footer{padding:16px 0 0;text-align:center;color:var(--muted);font-size:14px}
+footer a{color:var(--accent);text-underline-offset:3px}
 </style>
 </head>
 <body>
-<h1>生活看板 · 待办</h1>
-<p class="tip">勾上表示已完成。改完点保存，看板会立刻更新。</p>
+<main>
+<header><h1>明日看板 <span lang="en">Tomorrow Dashboard</span></h1></header>
+<section aria-labelledby="todoTitle">
+<h2 id="todoTitle">待办清单 <span lang="en">Todo List</span></h2>
+<p class="tip">勾选完成的待办，保存后同步到 Kindle。<span lang="en">Check off completed tasks and save to sync with Kindle.</span></p>
 <ul id="list"></ul>
-<div id="add"><input id="newText" type="text" placeholder="添加一条待办" autocomplete="off"><button id="addBtn">添加</button></div>
-<button id="save">保存</button>
-<div id="msg"></div>
+<div id="add"><input id="newText" type="text" placeholder="新待办 / New task" aria-label="新待办 / New task" autocomplete="off"><button id="addBtn">添加 <span lang="en">Add</span></button></div>
+<button id="save">保存 <span lang="en">Save</span></button>
+<div id="msg" role="status"></div>
+</section>
+<footer><span lang="en">Designer WuZhen</span> · <a href="https://www.alexzhenwu.com">www.alexzhenwu.com</a></footer>
+</main>
 <script>
 function row(t){
   var li=document.createElement('li');li.className='row';
-  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;
-  var tx=document.createElement('input');tx.type='text';tx.value=t.text;tx.placeholder='待办内容';
-  var del=document.createElement('button');del.textContent='✕';del.setAttribute('aria-label','删除');del.onclick=function(){li.remove();};
+  var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!t.done;cb.setAttribute('aria-label','已完成 / Completed');
+  var tx=document.createElement('input');tx.type='text';tx.value=t.text;tx.placeholder='待办内容 / Task';tx.setAttribute('aria-label','待办内容 / Task');
+  var del=document.createElement('button');del.textContent='✕';del.setAttribute('aria-label','删除 / Delete');del.onclick=function(){li.remove();updateEmpty();};
   li.append(cb,tx,del);return li;
 }
 function collect(){
@@ -261,29 +287,47 @@ function collect(){
   });
   return out;
 }
+function updateEmpty(){
+  var ul=document.getElementById('list');
+  var empty=ul.querySelector('.empty');
+  if(ul.querySelector('.row')){
+    if(empty){empty.remove();}
+  }else if(!empty){
+    empty=document.createElement('li');
+    empty.className='empty';
+    empty.textContent='还没有待办 / No tasks yet';
+    ul.appendChild(empty);
+  }
+}
 function show(list){
   var ul=document.getElementById('list');ul.innerHTML='';
-  if(!list.length){var e=document.createElement('li');e.className='empty';e.textContent='还没有待办，在下面添加一条。';ul.appendChild(e);return;}
   list.forEach(function(t){ul.appendChild(row(t));});
+  updateEmpty();
 }
 function load(){
-  return fetch('list').then(function(r){return r.json();}).then(function(d){show(d.todos||[]);});
+  return fetch('list').then(function(r){
+    if(!r.ok){throw new Error('Load failed');}
+    return r.json();
+  }).then(function(d){show(d.todos||[]);});
 }
 document.getElementById('addBtn').onclick=function(){
   var i=document.getElementById('newText');
-  var empty=document.querySelector('#list .empty');if(empty){empty.remove();}
-  if(i.value.trim()){document.getElementById('list').appendChild(row({text:i.value.trim(),done:false}));i.value='';}
+  if(i.value.trim()){
+    document.getElementById('list').appendChild(row({text:i.value.trim(),done:false}));
+    i.value='';
+    updateEmpty();
+  }
   i.focus();
 };
 document.getElementById('newText').addEventListener('keydown',function(e){if(e.key==='Enter'){document.getElementById('addBtn').click();e.preventDefault();}});
 document.getElementById('save').onclick=function(){
-  var m=document.getElementById('msg');m.textContent='正在保存…';
+  var m=document.getElementById('msg');m.textContent='正在保存… / Saving…';
   fetch('save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({todos:collect()})})
     .then(function(r){if(!r.ok){throw new Error('看板没有接受这次修改');}return r.json();})
-    .then(function(){m.textContent='已保存';return load();})
-    .catch(function(e){m.textContent='保存失败：'+e.message+'。确认手机和 Kindle 在同一个 Wi-Fi 下，且看板正在运行。';});
+    .then(function(){m.textContent='已保存 / Saved';return load();})
+    .catch(function(){m.textContent='保存或同步失败，请检查 Wi-Fi 和看板。 / Could not save or sync. Check Wi-Fi and the dashboard.';});
 };
-load().catch(function(){document.getElementById('msg').textContent='读取失败，请确认看板正在运行。';});
+load().catch(function(){document.getElementById('msg').textContent='读取失败，请确认看板正在运行。 / Could not load tasks. Check that the dashboard is running.';});
 </script>
 </body>
 </html>`

@@ -1,5 +1,5 @@
 #!/bin/sh
-# 生活看板启动脚本：停掉亚马逊界面 → 运行看板 → 退出时把界面还回去。
+# 明日看板启动脚本：停掉亚马逊界面 → 运行看板 → 退出时把界面还回去。
 # 设备路径：/mnt/us/lifedash/start.sh
 BASE=/mnt/us/lifedash
 LOG="$BASE/lifedash.log"

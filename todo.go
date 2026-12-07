@@ -44,7 +44,7 @@ func parseTodos(data string) []Todo {
 // formatTodos 写回规范格式，方便用户在电脑上继续编辑。
 func formatTodos(ts []Todo) string {
 	var b strings.Builder
-	b.WriteString("# 生活看板待办：一行一条，[ ] 未完成，[x] 已完成。保存为 UTF-8 即可生效。\n")
+	b.WriteString("# 明日看板待办：一行一条，[ ] 未完成，[x] 已完成。保存为 UTF-8 即可生效。\n")
 	for _, t := range ts {
 		if t.Done {
 			b.WriteString("- [x] ")

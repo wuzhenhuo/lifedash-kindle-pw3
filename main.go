@@ -550,8 +550,8 @@ func (p *Painter) AppIcon() *image.Gray {
 	p.clear()
 	p.box(30, 30, iw-30, ih-30, 8, 0)
 	p.box(56, 56, iw-56, ih-56, 3, 0)
-	p.textCentered("生活看板", iw/2, 440, 190, true, 0)
-	p.textCentered("北京 · 天气  待办  新闻", iw/2, 710, 54, false, 90)
+	p.textCentered("明日看板", iw/2, 440, 190, true, 0)
+	p.textCentered("Tomorrow Dashboard", iw/2, 710, 62, false, 90)
 	p.textCentered("Kindle Paperwhite 3", iw/2, 810, 40, false, 150)
 	return p.img
 }
