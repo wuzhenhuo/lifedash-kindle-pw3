@@ -33,9 +33,6 @@ fonts\SourceHanSansCN-Bold.otf
 有了字体，`install.ps1` 会同时构建电脑版（生成首页图标）和 Kindle 版；
 没有字体时，安装也能完成，首页图标会使用仓库里附带的一份预生成图片。
 
-原型参考 [davidhampgonsalves/Life-Dashboard](https://github.com/davidhampgonsalves/Life-Dashboard) 的思路，
-但代码是为本设备重写的：原版是「电脑跑 Go 服务器 + Kindle 只负责 curl 图片」，数据源也全是作者私人的。
-
 ## 屏幕上有什么
 
 | 区域 | 内容 |
@@ -43,7 +40,7 @@ fonts\SourceHanSansCN-Bold.otf
 | 左上 | 公历日期、星期；下面一行大字是**农历**（如「十月十八」），后面跟当天的节气和节日（如「今日大雪」「春节」） |
 | 右上 | 时钟；下面是电量 |
 | 天气 | 北京当前气温、天气、体感/湿度/风速，以及七天预报；每一天下面标了农历日（初一显示月份） |
-| 待办 | 未完成的在前，已完成的在后；点方框切换 |
+| 待办 | 未完成的在前，已完成的在后；点方框切换；右上角「手机编辑」按钮打开二维码页 |
 | 新闻 | 点标题那一行在几个来源之间切换 |
 | 页脚 | 「刷新」「退出」；中间是最近更新时间 |
 
@@ -57,6 +54,7 @@ fonts\SourceHanSansCN-Bold.otf
 | `/mnt/us/lifedash/todos.txt` | 待办清单 |
 | `/mnt/us/lifedash/news.txt` | 新闻来源，一行一个 `名称=地址`，`#` 开头的行不生效 |
 | `/mnt/us/lifedash/proxy.txt` | 代理地址（可选），见下面「BBC 和纽约时报」 |
+| `/mnt/us/lifedash/token.txt` | 手机编辑网页的口令（首次运行自动生成） |
 | `/mnt/us/lifedash/lifedash.log` | 运行日志，排查问题看它 |
 | `/mnt/us/documents/LifeDashboard.sh` | 首页入口「生活看板」 |
 | `/mnt/us/documents/LifeDashboard-Test.sh` | 首页入口「生活看板(测试90秒)」，跑 90 秒自动退出 |
@@ -76,18 +74,29 @@ fonts\SourceHanSansCN-Bold.otf
 
 **插着 USB 线会怎样**：看板运行期间插上电脑只会充电，屏幕照常显示；点「退出」后如果线还插着，Kindle 才进入 U 盘模式，这时可以改 `todos.txt` / `news.txt`，改完弹出，回到书库再重新进看板。
 
+## 手机编辑待办
+
+看板页的待办区右上角有「手机编辑」按钮，点开是一个二维码页面：
+
+1. 手机连上和 Kindle 相同的 Wi-Fi；
+2. 扫码（扫不了就手动输入页面下方显示的地址和口令）；
+3. 网页上增删改待办，点保存，Kindle 的屏幕立刻更新。
+
+口令保存在 `token.txt`，首次运行自动生成，10 位大写字母数字（去掉了容易看错的 0/O、1/I）。网页只在局域网内可访问，且路径里必须带这个口令。
+
 ## 数据来源
 
 | 内容 | 来源 | 说明 |
 |---|---|---|
 | 天气 | Open-Meteo（api.open-meteo.com） | 免密钥；北京 39.9042, 116.4074 |
-| 新闻 1 | 联合早报 `www.zaobao.com` | 没有 RSS，从首页的文章链接里取标题（20 条） |
-| 新闻 2 | 量子位 `qbitai.com/feed` | 中文 AI 新闻 |
-| 新闻 3 | The Verge AI `theverge.com/rss/ai-artificial-intelligence` | 英文 AI 新闻 |
+| 新闻 1 | 量子位 `qbitai.com/feed` | 中文 AI 新闻 |
+| 新闻 2 | IT之家 `ithome.com/rss/` | 中文科技新闻 |
+| 新闻 3 | TechCrunch AI `techcrunch.com` | 英文 AI 新闻 |
+| 新闻 4 | The Verge AI `theverge.com/rss/ai-artificial-intelligence` | 英文 AI 新闻 |
 | 农历、节日 | 程序内置查表（1900–2100） | 离线可用 |
 | 节气 | 按太阳黄经计算 | 离线可用，精度在半小时以内，日期可靠 |
 
-新闻来源可以改：地址是 RSS/Atom 订阅；写成 `html:网页地址` 就从网页上路径带 `/story` 的链接里抓标题。`news.txt` 里备了几条可用的其它来源（TechCrunch AI、Hacker News AI、IT之家、Solidot）。
+新闻来源可以改：地址是 RSS/Atom 订阅；写成 `html:网页地址` 就从网页上路径带 `/story` 的链接里抓标题。`news.txt` 里备了几条可用的其它来源（Ars Technica、Solidot、少数派、联合早报）。
 
 ### BBC 和纽约时报
 
@@ -111,22 +120,22 @@ fonts\SourceHanSansCN-Bold.otf
 | 点了没反应 / 黑屏 | 长按电源键约 40 秒强制重启。入口不会开机自启，重启后回到正常书库 |
 | 屏幕显示但点不动 | 触摸没读到，程序 10 分钟后自动退出；看 `lifedash.log` 里的 `touch device` 一行 |
 | 某个新闻来源显示「暂时拿不到」 | 换一个来源，或按上面配置代理 |
+| 手机打不开编辑页 | 确认手机和 Kindle 在同一 Wi-Fi、看板正在运行；口令见 `token.txt` |
 | 退出后停在黑屏 | 强制重启 |
 
 ## 重新构建
 
 ```powershell
 cd lifedash
-$env:GOCACHE = "$PWD\..\.tmp\gocache"
 $env:GOPROXY = "https://goproxy.cn,direct"      # 默认代理在当前网络不可达
 go vet ./... ; go test ./...
 $env:LIVEDASH_LIVE = "1"; go test -run LiveFeeds -v .   # 真实联网抓一次默认新闻来源
-go build -o lifedash.exe .                      # 电脑版：生成预览图和图标
+go build -o lifedash.exe .                      # 电脑版：生成首页图标
 $env:GOOS="linux"; $env:GOARCH="arm"; $env:GOARM="5"; $env:CGO_ENABLED="0"
 go build -trimpath -ldflags "-s -w" -o lifedash-arm .
 ```
 
-预览：`.\lifedash.exe -preview out.png`（加 `-live` 拉真实天气和新闻）。部署：运行上一级目录的 `Install-LifeDash.ps1`。
+预览：`.\lifedash.exe -preview out.png`（加 `-live` 拉真实天气和新闻，加 `-page phone` 渲染手机编辑页）。部署：运行仓库里的 `install.ps1`。
 
 ## 已验证与未验证
 
@@ -137,11 +146,12 @@ go build -trimpath -ldflags "-s -w" -o lifedash-arm .
 - 天气、新闻自动刷新按预期间隔持续成功；每屏绘制 0.7–1.3 秒
 - `init=upstart`，使用 `/mnt/us/libkh/bin/fbink` 显示
 
-**电脑侧已验证、真机未确认**（2026-12-07 09:45 更新）：
+**电脑侧已验证、真机未确认**（2026-12-07 09:45 与 14:55 更新）：
 
 - 农历大字、节气标签、七天预报里的农历日：按真实数据渲染预览，逐带检查了墨迹位置，没有重叠或溢出
 - 节气：2024–2027 年立春、春分、清明、夏至、秋分、冬至、大雪共 21 个日期全部与历书一致；2020–2040 年每年节气齐全、间隔 14–17 天
-- 新闻：联合早报真实抓到 20 条，量子位、The Verge AI 各 10 条；RSS/Atom/网页抓取各有离线单元测试
+- 新闻：默认四个来源真实联网各抓到 10–20 条；RSS/Atom/网页抓取各有离线单元测试
+- 手机编辑：HTTP 接口（列表/保存/坏请求/错误口令/错误方法）有端到端测试；二维码页面用 zxing-cpp 实扫识别成功，缩到 35% 加模糊加 JPEG 压缩后仍能识别；Kindle 端保存后落盘 `todos.txt`、屏幕自动重画已在电脑试运行确认
 - 运行期间冻结 volumd（插电脑只充电）：照搬 KOReader 的做法
 - 代理：`proxy.txt` 的解析有单元测试，没有真实代理可供端到端测试
 
