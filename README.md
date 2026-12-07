@@ -1,7 +1,37 @@
 # 生活看板（Paperwhite 3 移植版）
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 把越狱后的 Kindle Paperwhite 3 变成桌面墨水屏看板：时钟、农历、节气、北京天气与七天预报、待办、新闻。
 程序在 Kindle 本机运行，不依赖电脑、不需要 Python。
+
+原型参考 [davidhampgonsalves/Life-Dashboard](https://github.com/davidhampgonsalves/Life-Dashboard) 的思路，
+但代码是为本设备重写的：原版是「电脑跑 Go 服务器 + Kindle 只负责 curl 图片」，数据源也全是作者私人的。
+
+> 已在 Kindle Paperwhite 3（固件 5.16.2.1.1，越狱后）真机验证。其它机型需要按
+> `render.go` 里的分辨率和 `dev_linux.go` 里的触摸、电量路径自行调整。
+
+## 快速开始
+
+1. Kindle 越狱（方法见 [KindleModding](https://kindlemodding.org/)）；
+2. 克隆本仓库，准备两份字体文件（见下面「字体」）；
+3. Kindle 插上电脑，运行 `install.ps1`；
+4. 拔线、重启 Kindle，点书库里的「生活看板」。
+
+详细的安装步骤、屏幕操作、待办与新闻来源配置、故障排查都在本 README 后面的章节里。
+
+## 字体
+
+程序用 [思源黑体（Source Han Sans）](https://github.com/adobe-fonts/source-han-sans)渲染中文，
+因许可证之外的分发体积原因，仓库里不带字体文件。下载后放到 `fonts\` 下：
+
+```
+fonts\SourceHanSansCN-Regular.otf
+fonts\SourceHanSansCN-Bold.otf
+```
+
+有了字体，`install.ps1` 会同时构建电脑版（生成首页图标）和 Kindle 版；
+没有字体时，安装也能完成，首页图标会使用仓库里附带的一份预生成图片。
 
 原型参考 [davidhampgonsalves/Life-Dashboard](https://github.com/davidhampgonsalves/Life-Dashboard) 的思路，
 但代码是为本设备重写的：原版是「电脑跑 Go 服务器 + Kindle 只负责 curl 图片」，数据源也全是作者私人的。
